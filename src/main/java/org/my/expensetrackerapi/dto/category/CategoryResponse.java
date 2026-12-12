@@ -2,5 +2,6 @@ package org.my.expensetrackerapi.dto.category;
 
 public record CategoryResponse(
         Long id,
-        String name
+        String name,
+        Long userId
 ) {}
