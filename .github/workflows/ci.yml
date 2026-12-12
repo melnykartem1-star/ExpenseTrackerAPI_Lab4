@@ -20,10 +20,11 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd="pg_ready -U postgres -d test_db"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=5
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+          --health-start-period 10s
 
     steps:
       - name: Checkout repository
