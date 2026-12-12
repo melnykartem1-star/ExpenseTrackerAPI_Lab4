@@ -1,0 +1,56 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_ready -U postgres -d test_db"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Make Gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run Static Code Analysis (Linter)
+        run: ./gradlew checkstyleMain checkstyleTest --no-daemon
+
+      - name: Build and Test with Gradle
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/test_db
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: test_password
+          JWT_SECRET_KEY: ci-test-secret-key-with-minimum-32-characters-length
+        run: ./gradlew build --no-daemon
+
+      - name: Build Docker Image
+        run: docker build -t healthcheck-app:latest .
+
+      - name: Validate Docker Compose Configuration
+        run: docker compose config
