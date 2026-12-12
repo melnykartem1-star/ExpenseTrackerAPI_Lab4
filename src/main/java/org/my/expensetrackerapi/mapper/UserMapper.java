@@ -10,6 +10,9 @@ import org.my.expensetrackerapi.entity.User;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface UserMapper {
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "username", ignore = true)
+    @Mapping(target = "passwordHash", ignore = true)
+    @Mapping(target = "role", ignore = true)
     @Mapping(target = "account", ignore = true)
     @Mapping(target = "records", ignore = true)
     @Mapping(target = "name", expression = "java(request.name().trim())")
