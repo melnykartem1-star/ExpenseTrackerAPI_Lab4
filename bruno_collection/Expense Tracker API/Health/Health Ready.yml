@@ -1,15 +1,11 @@
 info:
-  name: Create User
+  name: Health Ready
   type: http
-  seq: 1
+  seq: 2
 
 http:
-  method: POST
-  url: "{{baseUrl}}/user"
-  body:
-    type: json
-    data: '{"name": "Artem"}'
-  auth: inherit
+  method: GET
+  url: "{{baseUrl}}/healthz/ready"
 
 settings:
   encodeUrl: true
