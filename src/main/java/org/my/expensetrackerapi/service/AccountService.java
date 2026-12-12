@@ -10,6 +10,7 @@ import org.my.expensetrackerapi.exception.NotFoundException;
 import org.my.expensetrackerapi.mapper.AccountMapper;
 import org.my.expensetrackerapi.repository.AccountRepository;
 import org.my.expensetrackerapi.repository.UserRepository;
+import org.my.expensetrackerapi.security.AuthenticatedUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,7 +24,10 @@ public class AccountService {
     private final AccountMapper accountMapper;
 
     @Transactional
-    public AccountResponse createAccount(AccountRequest request) {
+    public AccountResponse createAccount(AccountRequest request, AuthenticatedUser currentUser) {
+        if (currentUser.isUser() && !currentUser.id().equals(request.userId())) {
+            throw new NotFoundException("User not found with id: " + request.userId());
+        }
         var user = userRepository.findById(request.userId())
                 .orElseThrow(() -> new NotFoundException("User not found with id: " + request.userId()));
 
@@ -41,14 +45,20 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public AccountResponse getAccountByUserId(Long userId) {
+    public AccountResponse getAccountByUserId(Long userId, AuthenticatedUser currentUser) {
+        if (currentUser.isUser() && !currentUser.id().equals(userId)) {
+            throw new NotFoundException("Account not found for user_id: " + userId);
+        }
         return accountRepository.findByUserId(userId)
                 .map(accountMapper::toResponse)
                 .orElseThrow(() -> new NotFoundException("Account not found for user_id: " + userId));
     }
 
     @Transactional
-    public AccountResponse deposit(Long userId, DepositRequest request) {
+    public AccountResponse deposit(Long userId, DepositRequest request, AuthenticatedUser currentUser) {
+        if (currentUser.isUser() && !currentUser.id().equals(userId)) {
+            throw new NotFoundException("Account not found for user_id: " + userId);
+        }
         var account = accountRepository.findByUserId(userId)
                 .orElseThrow(() -> new NotFoundException("Account not found for user_id: " + userId));
 
