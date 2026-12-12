@@ -6,6 +6,12 @@ info:
 http:
   method: POST
   url: "{{baseUrl}}/category/global"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Global Food"
+      }
   auth: inherit
 
 settings:
